@@ -6,8 +6,9 @@
 (function () {
   "use strict";
 
-  const CFG = Object.assign(
+  const BASE_CFG = Object.assign(
     {
+      slug: "marina",
       agentName: "Марина Кромская",
       roleTitle: "Эксперт по недвижимости • Все города России",
       agencyName: "НАШЕ АГЕНТСТВО",
@@ -18,6 +19,8 @@
       telegram: "@Marina_Krams",
       whatsapp: "https://wa.me/qr/I7TEJQP6U4U2K1",
       maxLink: "https://max.ru/",
+      cardUrl: "https://marina.nasheagenstvo.ru",
+      telegramBotCardUrl: "https://t.me/marina_kromskaya_bot/card",
       shortLinks: [],
       ntfyTopic: "",
       remoteDocsUrl: ""
@@ -34,7 +37,8 @@
     CLIENTS: "na_crm_clients_v1",
     TEMPLATES: "na_crm_templates_v1",
     SEEN_IDS: "na_crm_seen_ntfy_v1",
-    SETTINGS: "na_crm_settings_v1"
+    SETTINGS: "na_crm_settings_v1",
+    PROFILE: "na_crm_profile_v1"
   };
 
   function loadJson(key, fallback) {
@@ -51,6 +55,73 @@
       localStorage.setItem(key, JSON.stringify(val));
     } catch {
       showToast("Недостаточно памяти для сохранения");
+    }
+  }
+
+  const CFG = Object.assign({}, BASE_CFG, loadJson(STORE_KEYS.PROFILE, {}));
+
+  function buildProfileShortLinks(profile) {
+    const base = String(profile.cardUrl || "").trim().replace(/\/+$/, "");
+    const links = [];
+    if (base) links.push({ label: "Универсальная / QR-код", url: base });
+    if (profile.telegramBotCardUrl) {
+      links.push({ label: "Telegram (прямая без браузера)", url: profile.telegramBotCardUrl });
+    }
+    if (base) {
+      links.push({ label: "WhatsApp", url: `${base}/?from=wa` });
+      links.push({ label: "MAX", url: `${base}/?from=max` });
+      links.push({ label: "СМС", url: `${base}/?from=sms` });
+    }
+    return links.length ? links : (profile.shortLinks || []);
+  }
+
+  function applyAgentProfile(nextProfile) {
+    Object.assign(CFG, nextProfile);
+    if (nextProfile.ntfyTopic !== undefined) {
+      state.settings.ntfyTopic = String(nextProfile.ntfyTopic || "").trim();
+      persistSettings();
+    }
+    saveJson(STORE_KEYS.PROFILE, {
+      slug: CFG.slug,
+      agentName: CFG.agentName,
+      roleTitle: CFG.roleTitle,
+      agencyName: CFG.agencyName,
+      branchInfo: CFG.branchInfo,
+      headOfficeInfo: CFG.headOfficeInfo,
+      phone: CFG.phone,
+      phoneDigits: CFG.phoneDigits,
+      telegram: CFG.telegram,
+      whatsapp: CFG.whatsapp,
+      maxLink: CFG.maxLink,
+      cardUrl: CFG.cardUrl,
+      telegramBotCardUrl: CFG.telegramBotCardUrl,
+      ntfyTopic: state.settings.ntfyTopic,
+      remoteDocsUrl: CFG.remoteDocsUrl
+    });
+    const brandEl = document.getElementById("topBrand");
+    if (brandEl) brandEl.textContent = CFG.agencyName;
+  }
+
+  async function loadAgentFromQueryIfPresent() {
+    const params = new URLSearchParams(window.location.search);
+    const agentSlug = (params.get("agent") || "").trim().toLowerCase();
+    if (!agentSlug) return;
+    try {
+      const res = await fetch(`./agents.json?t=${Date.now()}`, { cache: "no-store" });
+      if (!res.ok) return;
+      const catalog = await res.json();
+      const found = catalog && catalog[agentSlug];
+      if (!found) {
+        showToast(`Профиль «${agentSlug}» не найден в agents.json`);
+        return;
+      }
+      applyAgentProfile(found);
+      showToast(`Профиль загружен: ${found.agentName} ✓`);
+      if (state.activeTab === "card") renderCardTab();
+      if (state.activeTab === "scripts") renderScriptsTab();
+      syncLeadsFromCloud(false);
+    } catch {
+      // Offline fallback: keep saved profile
     }
   }
 
@@ -1253,18 +1324,24 @@
   // --------------------------------------------------------------------------
   function renderCardTab() {
     const el = document.getElementById("tabCard");
+    const links = buildProfileShortLinks(CFG);
     el.innerHTML = `
       <div class="card card-gold">
-        <div style="font-size:11px;letter-spacing:.12em;color:var(--gold);font-weight:700;">${esc(CFG.agencyName)}</div>
-        <div style="font-size:20px;font-weight:800;margin-top:4px;">${esc(CFG.agentName)}</div>
-        <div style="font-size:13px;color:var(--text-sec);margin-top:2px;">${esc(CFG.roleTitle)}</div>
-        <div style="font-size:13px;color:var(--gold-light);margin-top:8px;">📞 ${esc(CFG.phone)} • ${esc(CFG.telegram)}</div>
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+          <div>
+            <div style="font-size:11px;letter-spacing:.12em;color:var(--gold);font-weight:700;">${esc(CFG.agencyName)}</div>
+            <div style="font-size:20px;font-weight:800;margin-top:4px;">${esc(CFG.agentName)}</div>
+            <div style="font-size:13px;color:var(--text-sec);margin-top:2px;">${esc(CFG.roleTitle)}</div>
+            <div style="font-size:13px;color:var(--gold-light);margin-top:8px;">📞 ${esc(CFG.phone)} • ${esc(CFG.telegram)}</div>
+          </div>
+          <button type="button" class="icon-btn" id="btnEditProfile" title="Редактировать мой профиль">✏️</button>
+        </div>
       </div>
 
       <div class="card">
-        <strong>Короткие ссылки на визитку</strong>
+        <strong>Фирменные ссылки на визитку</strong>
         <div style="margin-top:10px;display:flex;flex-direction:column;gap:8px;">
-          ${(CFG.shortLinks || [])
+          ${links
             .map(
               (l) => `
               <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;background:var(--elevated);border-radius:10px;">
@@ -1314,6 +1391,8 @@
       </div>
     `;
 
+    document.getElementById("btnEditProfile").onclick = openProfileEditorModal;
+
     el.querySelectorAll("[data-copy-link]").forEach((btn) => {
       btn.onclick = () => copyText(btn.getAttribute("data-copy-link"), "Ссылка скопирована ✓");
     });
@@ -1350,6 +1429,45 @@
     document.getElementById("btnExportJson").onclick = exportJsonBackup;
     document.getElementById("btnImportJson").onclick = () => document.getElementById("jsonFileInput").click();
     document.getElementById("btnExportCsv").onclick = exportClientsCsv;
+  }
+
+  function openProfileEditorModal() {
+    const html = `
+      <p style="font-size:13px;color:var(--text-sec);margin-top:0;">
+        Эти данные автоматически подставляются во все 11 скриптов, в подвал PDF-расчёта и в блок «Ссылки на визитку».
+      </p>
+      <label class="field-label">Имя и фамилия</label>
+      <input id="peName" class="input" value="${esc(CFG.agentName)}" />
+      <label class="field-label">Должность / специализация</label>
+      <input id="peRole" class="input" value="${esc(CFG.roleTitle)}" />
+      <label class="field-label">Телефон</label>
+      <input id="pePhone" class="input" value="${esc(CFG.phone)}" />
+      <label class="field-label">Telegram (@username)</label>
+      <input id="peTg" class="input" value="${esc(CFG.telegram)}" />
+      <label class="field-label">Ссылка на вашу визитку</label>
+      <input id="peCardUrl" class="input" value="${esc(CFG.cardUrl || "")}" placeholder="https://ivan.nasheagenstvo.ru" />
+      <label class="field-label">Ссылка на Telegram Mini App (если есть)</label>
+      <input id="peBotUrl" class="input" value="${esc(CFG.telegramBotCardUrl || "")}" placeholder="https://t.me/bot/card" />
+      <button type="button" class="btn btn-gold" id="peSave" style="width:100%;margin-top:14px;">Сохранить профиль</button>
+    `;
+    openModal("Мой профиль риэлтора", html, (body) => {
+      body.querySelector("#peSave").onclick = () => {
+        const name = body.querySelector("#peName").value.trim();
+        if (!name) return showToast("Укажите имя и фамилию");
+        applyAgentProfile({
+          agentName: name,
+          roleTitle: body.querySelector("#peRole").value.trim() || CFG.roleTitle,
+          phone: body.querySelector("#pePhone").value.trim() || CFG.phone,
+          phoneDigits: normalizePhoneDigits(body.querySelector("#pePhone").value.trim()),
+          telegram: body.querySelector("#peTg").value.trim(),
+          cardUrl: body.querySelector("#peCardUrl").value.trim(),
+          telegramBotCardUrl: body.querySelector("#peBotUrl").value.trim()
+        });
+        closeModal();
+        renderCardTab();
+        showToast("Профиль обновлён ✓");
+      };
+    });
   }
 
   function downloadFile(filename, content, mime) {
@@ -1518,8 +1636,10 @@
     updateNewLeadsBadge();
     switchTab("clients");
 
-    // Auto-sync on startup and every 30 seconds
-    syncLeadsFromCloud(false);
+    // Load personal profile if opened via ?agent=<slug>, then sync leads every 30s
+    loadAgentFromQueryIfPresent().finally(() => {
+      syncLeadsFromCloud(false);
+    });
     setInterval(() => syncLeadsFromCloud(false), 30000);
   });
 })();

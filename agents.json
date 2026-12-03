@@ -1,0 +1,19 @@
+{
+  "marina": {
+    "slug": "marina",
+    "agentName": "Марина Кромская",
+    "roleTitle": "Эксперт по недвижимости • Все города России",
+    "agencyName": "НАШЕ АГЕНТСТВО",
+    "branchInfo": "Филиал: Санкт-Петербург, ЛО и все города России",
+    "headOfficeInfo": "Головной офис: г. Ростов-на-Дону, ул. Мечникова, 114",
+    "phone": "+7 904 634 88 00",
+    "phoneDigits": "79046348800",
+    "telegram": "@Marina_Krams",
+    "whatsapp": "https://wa.me/qr/I7TEJQP6U4U2K1",
+    "maxLink": "https://max.ru/u/f9LHodD0cOIU6LUC005Vnyp9tiCvzGV9gjGuvDiHwqalAToUtyX7tgC09qM",
+    "cardUrl": "https://marina.nasheagenstvo.ru",
+    "telegramBotCardUrl": "https://t.me/marina_kromskaya_bot/card",
+    "ntfyTopic": "nashe_marina_843110479_k7m9p3q2",
+    "remoteDocsUrl": "https://marina.nasheagenstvo.ru/mortgage-docs.json"
+  }
+}

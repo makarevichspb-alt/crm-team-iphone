@@ -1,4 +1,4 @@
-const CACHE_NAME = "marina-crm-ios-v1";
+const CACHE_NAME = "marina-crm-ios-v2";
 const ASSETS = [
   "./",
   "./index.html",

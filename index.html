@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>CRM НАШЕ АГЕНТСТВО — iPhone</title>
+
+  <!-- iOS PWA Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="CRM Марина" />
+  <meta name="theme-color" content="#07090E" />
+
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="stylesheet" href="./styles.css?v=1" />
+</head>
+<body>
+  <!-- PIN Lock Screen (when enabled in settings) -->
+  <div id="pinOverlay" class="pin-overlay hidden">
+    <div style="font-size:12px;letter-spacing:.14em;color:var(--gold);font-weight:700;">НАШЕ АГЕНТСТВО • CRM</div>
+    <h2 id="pinTitle" style="margin:8px 0 4px;">Введите PIN-код</h2>
+    <div id="pinSubtitle" style="font-size:13px;color:var(--text-sec);">Для защиты базы клиентов</div>
+    <div class="pin-dots" id="pinDots">
+      <div class="pin-dot"></div>
+      <div class="pin-dot"></div>
+      <div class="pin-dot"></div>
+      <div class="pin-dot"></div>
+    </div>
+    <div class="pin-pad" id="pinPad"></div>
+  </div>
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="topbar-title-wrap">
+      <div class="topbar-brand" id="topBrand">НАШЕ АГЕНТСТВО</div>
+      <h1 class="topbar-title" id="topTitle">Клиенты</h1>
+    </div>
+    <div class="topbar-actions" id="topActions"></div>
+  </header>
+
+  <!-- Main Scrollable Viewport -->
+  <main class="main-content">
+    <!-- iOS Install Helper Banner (shown only in Safari browser, hidden once installed on Home Screen) -->
+    <div id="iosInstallBanner" class="ios-install-banner hidden">
+      <div>
+        <strong>Установите CRM на экран iPhone</strong>
+        <p>Нажмите <strong>«Поделиться»</strong> (квадрат со стрелкой вверх внизу Safari) → <strong>«На экран „Домой“»</strong>.</p>
+      </div>
+      <button type="button" class="icon-btn" id="btnCloseInstall" aria-label="Скрыть">✕</button>
+    </div>
+
+    <!-- Tab 1: Clients -->
+    <section id="tabClients"></section>
+
+    <!-- Tab 2: Scripts & Docs -->
+    <section id="tabScripts" class="hidden"></section>
+
+    <!-- Tab 3: Mortgage Calculator 2026 -->
+    <section id="tabMortgage" class="hidden"></section>
+
+    <!-- Tab 4: Card, Links & Backup -->
+    <section id="tabCard" class="hidden"></section>
+  </main>
+
+  <!-- Bottom Tab Bar -->
+  <nav class="tabbar" role="tablist">
+    <button type="button" class="tab-btn active" data-tab="clients">
+      <span class="tab-ico">👥</span>
+      <span>Клиенты</span>
+      <span id="newLeadsBadge" class="tab-badge hidden">0</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="scripts">
+      <span class="tab-ico">💬</span>
+      <span>Скрипты</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="mortgage">
+      <span class="tab-ico">🧮</span>
+      <span>Ипотека</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="card">
+      <span class="tab-ico">📇</span>
+      <span>Визитка</span>
+    </button>
+  </nav>
+
+  <!-- Dynamic Modal Container -->
+  <div id="modalRoot" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="modalTitle">Детали</h3>
+        <button type="button" class="icon-btn" id="modalCloseBtn">✕</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Hidden Print-to-PDF Black & Gold Sheet -->
+  <div id="pdfPrintArea"></div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Hidden file input for JSON restore -->
+  <input type="file" id="jsonFileInput" accept="application/json,.json" class="hidden" />
+
+  <script src="./config.js?v=1"></script>
+  <script src="./data.js?v=1"></script>
+  <script src="./app.js?v=1"></script>
+</body>
+</html>

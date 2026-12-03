@@ -102,7 +102,27 @@
     if (brandEl) brandEl.textContent = CFG.agencyName;
   }
 
+  function applySyncHashIfPresent() {
+    const hash = String(window.location.hash || "").replace(/^#/, "");
+    if (!hash) return false;
+    const hashParams = new URLSearchParams(hash);
+    const syncTopic = (hashParams.get("sync") || "").trim();
+    if (!syncTopic) return false;
+    state.settings.ntfyTopic = syncTopic;
+    persistSettings();
+    // Immediately strip #sync=... from URL bar so the secret key is not left visible
+    try {
+      const cleanUrl = window.location.pathname + window.location.search;
+      window.history.replaceState(null, "", cleanUrl);
+    } catch {
+      // Ignore if unsupported
+    }
+    showToast("Канал автоимпорта подключён и скрыт ✓");
+    return true;
+  }
+
   async function loadAgentFromQueryIfPresent() {
+    applySyncHashIfPresent();
     const params = new URLSearchParams(window.location.search);
     const agentSlug = (params.get("agent") || "").trim().toLowerCase();
     if (!agentSlug) return;

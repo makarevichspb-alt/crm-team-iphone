@@ -22,8 +22,8 @@ window.CRM_CONFIG = {
     { label: "СМС", url: "https://marina.nasheagenstvo.ru/?from=sms" }
   ],
 
-  // Облачная очередь автоимпорта заявок с визитки (можно изменить в настройках внутри приложения)
-  ntfyTopic: "nashe_marina_843110479_k7m9p3q2",
+  // Секретный канал автоимпорта НЕ хранится в публичном файле (передаётся через #sync=... или вводится 1 раз в настройках)
+  ntfyTopic: "",
 
   // Опциональное обновление списков документов с сервера
   remoteDocsUrl: "https://marina.nasheagenstvo.ru/mortgage-docs.json"

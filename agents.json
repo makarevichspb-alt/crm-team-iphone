@@ -14,5 +14,21 @@
     "cardUrl": "https://marina.nasheagenstvo.ru",
     "telegramBotCardUrl": "https://t.me/marina_kromskaya_bot/card",
     "remoteDocsUrl": "https://marina.nasheagenstvo.ru/mortgage-docs.json"
+  },
+  "nadezhda": {
+    "slug": "nadezhda",
+    "agentName": "Надежда Шарипова",
+    "roleTitle": "Эксперт по недвижимости • Москва и все города России",
+    "agencyName": "НАШЕ АГЕНТСТВО",
+    "branchInfo": "Филиал: Москва, МО и все города России",
+    "headOfficeInfo": "Головной офис: г. Ростов-на-Дону, ул. Мечникова, 114",
+    "phone": "+7 985 355 58 63",
+    "phoneDigits": "79853555863",
+    "telegram": "@KompaS_ss_braid",
+    "whatsapp": "https://wa.me/79853555863",
+    "maxLink": "https://max.ru/",
+    "cardUrl": "https://makarevichspb-alt.github.io/nadezhda-sharipova",
+    "telegramBotCardUrl": "https://t.me/Nadegda_nasheagenstvo_bot/card",
+    "remoteDocsUrl": "https://marina.nasheagenstvo.ru/mortgage-docs.json"
   }
 }

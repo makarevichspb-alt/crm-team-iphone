@@ -1,30 +1,26 @@
 /**
  * НАСТРОЙКИ iPHONE PWA CRM — «НАШЕ АГЕНТСТВО»
+ * Персональные данные каждого риэлтора подгружаются автоматически из agents.json
+ * по параметру ?agent=<slug> или выбираются в приложении при первом входе.
  */
 window.CRM_CONFIG = {
-  agentName: "Марина Кромская",
+  slug: "",
+  agentName: "",
   roleTitle: "Эксперт по недвижимости • Все города России",
   agencyName: "НАШЕ АГЕНТСТВО",
-  branchInfo: "Филиал: Санкт-Петербург, ЛО и все города России",
+  branchInfo: "",
   headOfficeInfo: "Головной офис: г. Ростов-на-Дону, ул. Мечникова, 114",
-  phone: "+7 904 634 88 00",
-  phoneDigits: "79046348800",
-  telegram: "@Marina_Krams",
-  whatsapp: "https://wa.me/qr/I7TEJQP6U4U2K1",
-  maxLink: "https://max.ru/u/f9LHodD0cOIU6LUC005Vnyp9tiCvzGV9gjGuvDiHwqalAToUtyX7tgC09qM",
+  phone: "",
+  phoneDigits: "",
+  telegram: "",
+  whatsapp: "",
+  maxLink: "",
 
-  // Фирменные ссылки на веб-визитку
-  shortLinks: [
-    { label: "Универсальная / QR-код", url: "https://marina.nasheagenstvo.ru" },
-    { label: "Telegram (прямая без браузера)", url: "https://t.me/marina_kromskaya_bot/card" },
-    { label: "WhatsApp", url: "https://marina.nasheagenstvo.ru/?from=wa" },
-    { label: "MAX", url: "https://marina.nasheagenstvo.ru/?from=max" },
-    { label: "СМС", url: "https://marina.nasheagenstvo.ru/?from=sms" }
-  ],
+  shortLinks: [],
 
   // Секретный канал автоимпорта НЕ хранится в публичном файле (передаётся через #sync=... или вводится 1 раз в настройках)
   ntfyTopic: "",
 
   // Опциональное обновление списков документов с сервера
-  remoteDocsUrl: "https://marina.nasheagenstvo.ru/mortgage-docs.json"
+  remoteDocsUrl: ""
 };

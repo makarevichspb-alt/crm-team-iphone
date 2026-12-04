@@ -1,4 +1,4 @@
-const CACHE_NAME = "marina-crm-ios-v4";
+const CACHE_NAME = "na-crm-ios-v5";
 const ASSETS = [
   "./",
   "./index.html",
@@ -30,6 +30,14 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   // Never cache external API calls (ntfy.sh, remote docs, etc.)
   if (url.origin !== self.location.origin) return;
+
+  // Never serve stale agents.json from cache: always network-first with cache fallback
+  if (url.pathname.endsWith("/agents.json")) {
+    event.respondWith(
+      fetch(event.request, { cache: "no-store" }).catch(() => caches.match(event.request))
+    );
+    return;
+  }
 
   event.respondWith(
     fetch(event.request)

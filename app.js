@@ -8,19 +8,19 @@
 
   const BASE_CFG = Object.assign(
     {
-      slug: "marina",
-      agentName: "Марина Кромская",
+      slug: "",
+      agentName: "",
       roleTitle: "Эксперт по недвижимости • Все города России",
       agencyName: "НАШЕ АГЕНТСТВО",
-      branchInfo: "Филиал: Санкт-Петербург, ЛО и все города России",
+      branchInfo: "",
       headOfficeInfo: "Головной офис: г. Ростов-на-Дону, ул. Мечникова, 114",
-      phone: "+7 904 634 88 00",
-      phoneDigits: "79046348800",
-      telegram: "@Marina_Krams",
-      whatsapp: "https://wa.me/qr/I7TEJQP6U4U2K1",
-      maxLink: "https://max.ru/",
-      cardUrl: "https://marina.nasheagenstvo.ru",
-      telegramBotCardUrl: "https://t.me/marina_kromskaya_bot/card",
+      phone: "",
+      phoneDigits: "",
+      telegram: "",
+      whatsapp: "",
+      maxLink: "",
+      cardUrl: "",
+      telegramBotCardUrl: "",
       shortLinks: [],
       ntfyTopic: "",
       remoteDocsUrl: ""
@@ -121,11 +121,73 @@
     return true;
   }
 
+  function reRenderActiveTab() {
+    if (state.activeTab === "clients") renderClientsTab();
+    if (state.activeTab === "scripts") renderScriptsTab();
+    if (state.activeTab === "mortgage") renderMortgageTab();
+    if (state.activeTab === "card") renderCardTab();
+  }
+
+  async function openAgentPickerModal(forceRequired = false) {
+    let agents = [];
+    try {
+      const res = await fetch(`./agents.json?t=${Date.now()}`, { cache: "no-store" });
+      if (res.ok) {
+        const catalog = await res.json();
+        agents = Object.values(catalog || {}).filter((a) => a && a.agentName);
+      }
+    } catch {
+      // Handled below if empty
+    }
+
+    const listHtml = agents.length
+      ? agents
+          .map(
+            (a) => `
+          <button type="button" class="card" data-pick-agent="${esc(a.slug)}" style="width:100%;text-align:left;cursor:pointer;margin-bottom:8px;border:1px solid rgba(212,175,55,0.35);">
+            <div style="font-size:16px;font-weight:800;color:var(--gold-light);">${esc(a.agentName)}</div>
+            <div style="font-size:12px;color:var(--text-sec);margin-top:3px;">${esc(a.branchInfo || a.roleTitle || "")}</div>
+            <div style="font-size:12px;color:var(--text-sec);margin-top:2px;">📞 ${esc(a.phone || "")}${a.telegram ? " • " + esc(a.telegram) : ""}</div>
+          </button>
+        `
+          )
+          .join("")
+      : `<div style="font-size:13px;color:var(--text-sec);">Не удалось загрузить список агентов. Проверьте интернет или откройте CRM по вашей персональной ссылке.</div>`;
+
+    const html = `
+      <p style="font-size:13px;color:var(--text-sec);margin-top:0;">
+        Выберите свой профиль риэлтора — в CRM сразу подставятся ваши контакты, визитка и скрипты.
+      </p>
+      <div style="margin-top:10px;">${listHtml}</div>
+    `;
+
+    openModal("Выберите ваш профиль", html, (body) => {
+      body.querySelectorAll("[data-pick-agent]").forEach((btn) => {
+        btn.onclick = () => {
+          const slug = btn.getAttribute("data-pick-agent");
+          const picked = agents.find((a) => a.slug === slug);
+          if (!picked) return;
+          isModalLocked = false;
+          applyAgentProfile(picked);
+          closeModal();
+          reRenderActiveTab();
+          showToast(`Профиль загружен: ${picked.agentName} ✓`);
+          syncLeadsFromCloud(false);
+        };
+      });
+    }, forceRequired);
+  }
+
   async function loadAgentFromQueryIfPresent() {
     applySyncHashIfPresent();
     const params = new URLSearchParams(window.location.search);
     const agentSlug = (params.get("agent") || "").trim().toLowerCase();
-    if (!agentSlug) return;
+    if (!agentSlug) {
+      if (!(CFG.agentName || "").trim()) {
+        await openAgentPickerModal(true);
+      }
+      return;
+    }
     try {
       const res = await fetch(`./agents.json?t=${Date.now()}`, { cache: "no-store" });
       if (!res.ok) return;
@@ -133,12 +195,14 @@
       const found = catalog && catalog[agentSlug];
       if (!found) {
         showToast(`Профиль «${agentSlug}» не найден в agents.json`);
+        if (!(CFG.agentName || "").trim()) {
+          await openAgentPickerModal(true);
+        }
         return;
       }
       applyAgentProfile(found);
       showToast(`Профиль загружен: ${found.agentName} ✓`);
-      if (state.activeTab === "card") renderCardTab();
-      if (state.activeTab === "scripts") renderScriptsTab();
+      reRenderActiveTab();
       syncLeadsFromCloud(false);
     } catch {
       // Offline fallback: keep saved profile
@@ -283,8 +347,13 @@
     window.open(url, "_blank", "noopener");
   }
 
-  function openModal(title, html, onReady) {
+  let isModalLocked = false;
+
+  function openModal(title, html, onReady, locked = false) {
+    isModalLocked = Boolean(locked);
     document.getElementById("modalTitle").textContent = title;
+    const closeBtn = document.getElementById("modalCloseBtn");
+    if (closeBtn) closeBtn.classList.toggle("hidden", isModalLocked);
     const body = document.getElementById("modalBody");
     body.innerHTML = html;
     document.getElementById("modalRoot").classList.remove("hidden");
@@ -292,6 +361,9 @@
   }
 
   function closeModal() {
+    if (isModalLocked) return;
+    const closeBtn = document.getElementById("modalCloseBtn");
+    if (closeBtn) closeBtn.classList.remove("hidden");
     document.getElementById("modalRoot").classList.add("hidden");
     document.getElementById("modalBody").innerHTML = "";
   }
@@ -1350,12 +1422,13 @@
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
           <div>
             <div style="font-size:11px;letter-spacing:.12em;color:var(--gold);font-weight:700;">${esc(CFG.agencyName)}</div>
-            <div style="font-size:20px;font-weight:800;margin-top:4px;">${esc(CFG.agentName)}</div>
-            <div style="font-size:13px;color:var(--text-sec);margin-top:2px;">${esc(CFG.roleTitle)}</div>
-            <div style="font-size:13px;color:var(--gold-light);margin-top:8px;">📞 ${esc(CFG.phone)} • ${esc(CFG.telegram)}</div>
+            <div style="font-size:20px;font-weight:800;margin-top:4px;">${esc(CFG.agentName || "Профиль не выбран")}</div>
+            <div style="font-size:13px;color:var(--text-sec);margin-top:2px;">${esc(CFG.branchInfo || CFG.roleTitle)}</div>
+            <div style="font-size:13px;color:var(--gold-light);margin-top:8px;">${CFG.phone ? "📞 " + esc(CFG.phone) : ""}${CFG.telegram ? " • " + esc(CFG.telegram) : ""}</div>
           </div>
           <button type="button" class="icon-btn" id="btnEditProfile" title="Редактировать мой профиль">✏️</button>
         </div>
+        <button type="button" class="btn btn-sm btn-soft-gold" id="btnSwitchAgent" style="width:100%;margin-top:12px;">👤 Сменить профиль агента</button>
       </div>
 
       <div class="card">
@@ -1412,6 +1485,7 @@
     `;
 
     document.getElementById("btnEditProfile").onclick = openProfileEditorModal;
+    document.getElementById("btnSwitchAgent").onclick = () => openAgentPickerModal(false);
 
     el.querySelectorAll("[data-copy-link]").forEach((btn) => {
       btn.onclick = () => copyText(btn.getAttribute("data-copy-link"), "Ссылка скопирована ✓");

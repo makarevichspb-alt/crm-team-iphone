@@ -30,5 +30,21 @@
     "cardUrl": "https://nadezhda.nasheagenstvo.ru",
     "telegramBotCardUrl": "https://t.me/Nadegda_nasheagenstvo_bot/card",
     "remoteDocsUrl": "https://marina.nasheagenstvo.ru/mortgage-docs.json"
+  },
+  "natalya": {
+    "slug": "natalya",
+    "agentName": "Наталья Касьянова",
+    "roleTitle": "Эксперт по недвижимости • Воронеж и все города России",
+    "agencyName": "НАШЕ АГЕНТСТВО",
+    "branchInfo": "Филиал: Воронеж, Воронежская обл. и все города России",
+    "headOfficeInfo": "Головной офис: г. Ростов-на-Дону, ул. Мечникова, 114",
+    "phone": "+7 900 306 92 88",
+    "phoneDigits": "79003069288",
+    "telegram": "@kasyanovakeratin",
+    "whatsapp": "https://wa.me/qr/FARH24EDSQXGF1",
+    "maxLink": "https://max.ru/u/f9LHodD0cOLWvZVTFEoeJBV_Y4i2EEHCHB-dIYQWJEC-fd-2HVGXufgWLGE",
+    "cardUrl": "https://natalya.nasheagenstvo.ru",
+    "telegramBotCardUrl": "https://t.me/Natalya_nasheagenstvo_bot/card",
+    "remoteDocsUrl": "https://marina.nasheagenstvo.ru/mortgage-docs.json"
   }
 }
